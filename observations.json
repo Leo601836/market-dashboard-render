@@ -1,0 +1,8 @@
+[
+  {"id":"CPI","value":0.6,"previous":0.4,"period":"2026-09-01","unit":"%","source":"美国劳工统计局 · 随附核验值","link":"https://www.bls.gov/news.release/archives/cpi_10142026.htm"},
+  {"id":"CORECPI","value":0.3,"previous":0.3,"period":"2026-09-01","unit":"%","source":"美国劳工统计局 · 随附核验值","link":"https://www.bls.gov/news.release/archives/cpi_10142026.htm"},
+  {"id":"NFP","value":2.9,"previous":13.3,"period":"2026-09-01","unit":"万人","source":"美国劳工统计局 · 随附核验值","link":"https://www.bls.gov/news.release/archives/empsit_10022026.htm"},
+  {"id":"UNRATE","value":4.2,"previous":4.1,"period":"2026-09-01","unit":"%","source":"美国劳工统计局 · 随附核验值","link":"https://www.bls.gov/news.release/archives/empsit_10022026.htm"},
+  {"id":"CN_CPI","value":0.9,"previous":null,"period":"2026-09-01","unit":"%","source":"国家统计局 · 随附核验值","link":"https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261014_1965477.html"},
+  {"id":"CN_PMI","value":49.3,"previous":50.1,"period":"2026-10-01","unit":"点","source":"国家统计局 · 随附核验值","link":"https://www.stats.gov.cn/sj/zxfbhjd/202610/t20261031_1965718.html"}
+]

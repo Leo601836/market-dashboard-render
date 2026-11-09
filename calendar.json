@@ -1,0 +1,17 @@
+[
+  {"title":"美国就业报告","topic":"就业","market":"美国","when":"2026-11-06T08:30:00-05:00","source":"美国劳工统计局","link":"https://www.bls.gov/schedule/2026/"},
+  {"title":"中国 CPI / PPI","topic":"通胀","market":"中国","when":"2026-11-09T09:30:00+08:00","source":"国家统计局","link":"https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html"},
+  {"title":"美国 CPI / 核心 CPI","topic":"通胀","market":"美国","when":"2026-11-10T08:30:00-05:00","source":"美国劳工统计局","link":"https://www.bls.gov/schedule/2026/"},
+  {"title":"美国 EIA 原油库存","topic":"原油","market":"美国","when":"2026-11-12T14:00:00-05:00","source":"美国能源信息署","link":"https://www.eia.gov/petroleum/supply/weekly/schedule.php"},
+  {"title":"美国 PCE / 核心 PCE","topic":"通胀","market":"美国","when":"2026-11-25T08:30:00-05:00","source":"美国经济分析局","link":"https://www.bea.gov/news/schedule/"},
+  {"title":"美国 GDP 二次估计","topic":"增长","market":"美国","when":"2026-11-25T08:30:00-05:00","source":"美国经济分析局","link":"https://www.bea.gov/news/schedule/"},
+  {"title":"中国官方制造业 PMI","topic":"增长","market":"中国","when":"2026-11-30T09:30:00+08:00","source":"国家统计局","link":"https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html"},
+  {"title":"美国就业报告","topic":"就业","market":"美国","when":"2026-12-04T08:30:00-05:00","source":"美国劳工统计局","link":"https://www.bls.gov/schedule/2026/"},
+  {"title":"中国 CPI / PPI","topic":"通胀","market":"中国","when":"2026-12-09T09:30:00+08:00","source":"国家统计局","link":"https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html"},
+  {"title":"美联储 FOMC 决议","topic":"利率","market":"美国","when":"2026-12-09T00:00:00-05:00","precision":"date","source":"美联储","link":"https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"},
+  {"title":"美国 CPI / 核心 CPI","topic":"通胀","market":"美国","when":"2026-12-10T08:30:00-05:00","source":"美国劳工统计局","link":"https://www.bls.gov/schedule/2026/"},
+  {"title":"美国 PCE / 核心 PCE","topic":"通胀","market":"美国","when":"2026-12-23T08:30:00-05:00","source":"美国经济分析局","link":"https://www.bea.gov/news/schedule/"},
+  {"title":"美国 GDP 三次估计","topic":"增长","market":"美国","when":"2026-12-23T08:30:00-05:00","source":"美国经济分析局","link":"https://www.bea.gov/news/schedule/"},
+  {"title":"中国官方制造业 PMI","topic":"增长","market":"中国","when":"2026-12-31T09:30:00+08:00","source":"国家统计局","link":"https://www.stats.gov.cn/english/PressRelease/ReleaseCalendar/202512/t20251226_1962154.html"},
+  {"title":"美国 PCE / 核心 PCE","topic":"通胀","market":"美国","when":"2027-01-28T08:30:00-05:00","source":"美国经济分析局","link":"https://www.bea.gov/news/schedule/next-year"}
+]

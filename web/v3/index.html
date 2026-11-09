@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>全球市场预警看板</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/vendor/lightweight-charts.js" defer></script>
+  <script src="/chart-tools.js" defer></script>
+  <script src="/app.js" defer></script>
+  <script src="/terminal.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap masthead">
+      <div>
+        <div class="eyebrow">本地金融监控</div>
+        <h1>市场预警工作台</h1>
+      </div>
+      <div class="status">
+        <span id="connection" role="status">连接本地后台</span>
+        <span id="clock">—</span>
+        <button id="permit" type="button">开启系统通知</button>
+      </div>
+    </div>
+  </header>
+  <aside id="live-notice" class="live-notice" role="status" hidden><button id="live-notice-open" type="button" class="link"></button><button id="live-notice-dismiss" type="button">收起</button></aside>
+  <main class="wrap">
+    <div id="demo-banner" class="banner" hidden>演示回放 · 行情与事件均为样例</div>
+    <div id="alert-strip" class="alert-strip" hidden></div>
+    <nav class="tabs" aria-label="看板页面">
+      <button type="button" data-tab="news" aria-current="page">实时新闻</button>
+      <button type="button" data-tab="macro">金融数据</button>
+      <button type="button" data-tab="alerts">告警与规则</button>
+      <button type="button" data-tab="symbols">自选</button>
+      <button type="button" data-tab="market">行情</button>
+      <button type="button" data-tab="home">监控总览</button>
+      <button type="button" data-tab="sources">数据源</button>
+    </nav>
+    <div class="workspace-heading"><div><h2 id="workspace-title">实时新闻</h2><p id="workspace-description">按原始发布时间倒序，点击新闻查看依据与市场反应。</p></div><span class="workspace-live">每秒核对最新状态</span></div>
+
+    <section id="page-home" class="page" hidden>
+      <section class="anchor-section" aria-labelledby="anchor-title">
+        <div class="section-line"><h2 id="anchor-title">重点监控</h2><span class="muted">前台每秒刷新 · 各源独立报时</span></div>
+        <div id="anchors" class="anchors"></div>
+      </section>
+      <div class="split">
+        <section class="panel">
+          <div class="panel-head"><h2>市场要闻</h2><button type="button" class="link" data-tab="news">全部事件 →</button></div>
+          <div id="home-news"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>近期发布</h2><button type="button" class="link" data-tab="macro">金融数据 →</button></div>
+          <div id="home-calendar"></div>
+        </section>
+      </div>
+      <section class="panel spaced">
+          <div class="panel-head"><h2>自选行情</h2><button type="button" class="link" data-tab="symbols">查看标的目录 →</button></div>
+        <div id="watch-rows" class="scroll-table"></div>
+      </section>
+    </section>
+
+    <section id="page-symbols" class="page" hidden>
+      <section class="panel">
+        <div class="panel-head"><h2>标的目录与 K 线</h2><span id="listing-coverage" class="muted">等待目录加载</span></div>
+        <nav id="terminal-markets" class="market-tabs" aria-label="市场"></nav>
+        <div id="terminal-products" class="controls market-products" aria-label="产品分类" hidden></div>
+        <div class="terminal-grid">
+          <section class="terminal-list" aria-label="标的列表">
+            <div class="controls terminal-filters">
+              <label>细分<select id="listing-group"><option value="">全部</option></select></label>
+              <label class="grow">搜索<input id="listing-query" type="search" placeholder="代码 / 名称 / 板块"></label>
+              <select id="watch-group" aria-label="自选组"><option value="default">默认自选</option></select><button type="button" id="watch-group-new">新建组</button><button type="button" id="watch-group-rename">组改名</button>
+              <label class="inline"><input id="listing-watch" type="checkbox" checked> 只看自选</label>
+            </div>
+            <div id="listing-board" class="controls board-filter" hidden></div>
+            <div id="listing-rows" class="scroll-table listing-rows"></div>
+            <div id="listing-pages" class="controls"></div>
+          </section>
+          <section class="terminal-main" aria-label="K 线">
+            <div class="panel-head terminal-title">
+              <div><h2 id="terminal-title">选择标的</h2><div id="terminal-meta" class="sub"></div></div>
+              <button id="terminal-watch" type="button" disabled>加入自选</button>
+            </div>
+            <div id="terminal-classes" class="terminal-classes"></div>
+            <div class="chart-controls" aria-label="K 线设置">
+              <div id="terminal-periods" class="segmented" aria-label="K 线周期">
+                <button type="button" data-period="1m">1 分</button><button type="button" data-period="5m">5 分</button>
+                <button type="button" data-period="15m">15 分</button><button type="button" data-period="1h">1 小时</button>
+                <button type="button" data-period="1d" aria-pressed="true">日 K</button><button type="button" data-period="1w">周 K</button>
+              </div>
+              <div class="segmented" aria-label="图表操作">
+                <button type="button" id="draw-undo">撤销最近</button>
+                <button type="button" id="chart-fit">适应窗口</button>
+              </div>
+              <label>主图指标<select id="chart-indicator"><option value="none">无</option><option>MA</option><option>EMA</option><option>BOLL</option></select></label>
+              <label>副图指标<select id="chart-oscillator"><option value="none">无</option><option>MACD</option><option>RSI</option><option>KDJ</option></select></label>
+              <strong id="candle-countdown" class="muted"></strong>
+            </div>
+            <div class="controls replay-controls"><button id="replay-toggle" type="button">进入回放</button><div id="replay-tools" hidden>
+              <input id="replay-date" type="datetime-local" aria-label="回放时间（北京时间）"><button id="replay-seek" type="button">跳转时间</button>
+              <button id="replay-play" type="button">播放</button><button id="replay-next" type="button">下一根</button>
+              <select id="replay-speed" aria-label="回放速度"><option value="1">每秒 1 根</option><option value="2">每秒 2 根</option><option value="5">每秒 5 根</option></select>
+              <input id="replay-position" type="range" min="0" max="1" value="0" aria-label="拖动回放时间"></div><span id="replay-status" class="sub">实时模式</span>
+            </div>
+            <div id="terminal-ohlc" class="terminal-ohlc">—</div>
+            <div id="saved-drawings" class="controls"></div><div class="chart-workspace"><div id="terminal-drawings" class="drawing-rail" aria-label="绘图工具"></div><div class="chart-stage">
+              <div id="terminal-chart"></div>
+              <canvas id="terminal-overlay" aria-label="K 线画线层"></canvas>
+              <div id="terminal-chart-message" class="chart-message">正在读取标的</div>
+            </div></div>
+            <div class="terminal-foot"><span id="terminal-chart-status"></span><button id="chart-load-older" type="button" hidden>加载更早 K 线</button>
+              <a href="https://www.tradingview.com/" target="_blank" rel="noopener noreferrer">TradingView Lightweight Charts™</a>
+            </div>
+            <section class="paper-panel"><h3>模拟交易</h3><p id="paper-summary" class="sub">选定标的后载入独立模拟账户</p>
+              <div class="controls"><label>数量<input id="paper-quantity" type="number" value="1" min="0.000001" step="any"></label><button type="button" data-paper="buy">模拟买入</button><button type="button" data-paper="sell">模拟卖出</button><button type="button" data-paper="close">全部平仓</button></div>
+              <p class="sub">每标的独立 100 万计价本金，零费用、全额名义金额。回放回退后下单会撤回该时点之后的模拟成交。</p><div id="paper-trades" class="scroll-table"></div>
+            </section>
+          </section>
+        </div>
+      </section>
+    </section>
+
+    <section id="page-market" class="page" hidden>
+      <section class="panel"><div class="panel-head"><h2>重要标的</h2></div><div id="important-quotes"></div></section>
+      <section class="panel">
+        <div class="panel-head"><h2>监控行情</h2><span id="market-count" class="muted"></span></div>
+        <div class="controls">
+          <label>市场<select id="market-filter"><option value="">全部市场</option></select></label>
+          <label>类型<select id="kind-filter"><option value="">全部类型</option><option>期权</option></select></label>
+          <label>排序<select id="quote-sort">
+            <option value="original">默认</option><option value="day">当日涨幅</option>
+            <option value="loss">当日跌幅</option><option value="m1">1 分钟幅度</option>
+            <option value="m5">5 分钟幅度</option><option value="m15">15 分钟幅度</option>
+          </select></label>
+          <label class="grow">搜索<input id="quote-search" type="search" placeholder="名称 / 代码"></label>
+          <label class="inline"><input id="only-watch" type="checkbox"> 只看自选</label>
+        </div>
+        <div id="market-rows" class="scroll-table"></div>
+        <div id="market-pages" class="controls"></div>
+      </section>
+    </section>
+
+    <section id="page-sectors" class="page" hidden>
+      <section class="panel">
+        <div class="panel-head"><h2>板块涨跌排行</h2><span class="muted">官方指数或成分等权</span></div>
+        <div class="controls">
+          <div class="segmented" aria-label="板块分类">
+            <button type="button" data-board-kind="concept" aria-pressed="true">概念板块</button>
+            <button type="button" data-board-kind="industry" aria-pressed="false">行业板块</button>
+          </div>
+          <label>市场<select id="sector-market"><option value="">全部市场</option><option selected>A股</option><option>港股</option><option>美股</option><option>加密</option><option>期货</option></select></label>
+          <label>分类来源<select id="sector-source"><option value="">全部来源</option></select></label>
+          <label>行业层级<select id="sector-level"><option value="">全部层级</option></select></label>
+          <label>行情覆盖<select id="sector-coverage"><option value="">全部板块</option><option value="ranked">达到排行条件</option><option value="pending">待补全 / 待行情</option></select></label>
+          <label>区间<select id="sector-window">
+            <option value="day">当日 / 24 小时</option><option value="5m">近 5 分钟</option><option value="fiveDay">近 5 个交易日</option>
+          </select></label>
+        </div>
+        <div class="controls"><label class="grow">搜索板块<input id="sector-query" type="search" placeholder="概念、行业、原始名称或来源" aria-label="搜索板块"></label><span id="sector-count" class="sub"></span></div>
+        <details class="coverage-notes"><summary>统计口径与更新状态</summary><p id="sector-status" class="hint">正在读取板块归属</p><p class="hint">官方指数单列。成分须取齐且有效报价覆盖至少 80%，才参与等权排行；不足时仅展示样本。不同来源的同名板块保留各自定义，加密日涨跌为滚动 24 小时。</p></details>
+        <div id="sector-rows" class="scroll-table"></div>
+        <div id="sector-pages" class="controls"></div>
+      </section>
+    </section>
+
+    <section id="page-macro" class="page" hidden>
+      <div class="split macro-split">
+        <section class="panel">
+          <div class="panel-head"><h2>金融数据监控</h2><span class="muted">点开指标查看分析</span></div>
+          <div id="macro-rows" class="scroll-table"></div>
+        </section>
+        <section class="panel">
+          <div class="panel-head"><h2>经济日历</h2><span class="muted">北京时间</span></div>
+          <div class="controls"><select id="calendar-scope" aria-label="日历时间范围"><option value="all">全部时间</option><option value="past">过去</option><option value="today">今天</option><option value="future" selected>将来</option></select><input id="calendar-query" type="search" placeholder="搜索日历事件" aria-label="搜索日历"></div>
+          <div id="calendar-rows"></div>
+          <div id="calendar-pages" class="controls"></div>
+        </section>
+      </div>
+      <details class="panel spaced latest-metrics"><summary class="panel-head">已取得的金融数据</summary><div id="macro-latest" class="scroll-table"></div></details>
+      <details class="panel spaced">
+        <summary class="panel-head">手工录入同口径预期</summary>
+        <form id="expectation-form" class="controls">
+          <label>指标<select name="code" id="expectation-code" required></select></label>
+          <label>预期对应数据期<input name="period" type="date" required></label>
+          <label>预期数值<input name="value" type="number" step="any" placeholder="留空删除"></label>
+          <button type="submit" class="primary">保存预期</button>
+        </form>
+        <p class="hint">月度数据用该月第一天，数值与指标单位保持一致。P0 数据惊喜要求有效发布时间和同参考期预期。</p>
+      </details>
+    </section>
+
+    <section id="page-news" class="page">
+      <div class="news-layout"><section class="panel news-feed">
+        <div class="panel-head"><div><h2>新闻时间线</h2><span id="news-count" class="muted">等候新闻源</span></div></div>
+        <div class="news-meta"><span>原始发布时间倒序 · 历史数据补录单列</span><span id="news-zh-status"></span></div>
+        <details class="grading"><summary>星级规则与当前分布 · 3 星起提醒</summary><div id="news-grading"></div></details>
+        <div class="controls news-filters">
+          <label>重要程度<select id="news-level"><option value="">全部星级</option><option value="5">5 星</option><option value="4">4 星</option><option value="3">3 星</option><option value="2">2 星</option><option value="1">1 星</option></select></label>
+          <label>主题<select id="news-topic"><option value="">全部主题</option></select></label>
+          <label>来源<select id="news-kind"><option value="">全部来源</option><option value="official">官方发布</option><option value="media">媒体</option><option value="social">社交</option><option value="observation">历史数据补录</option><option value="demo">演示</option></select></label>
+          <label class="grow">搜索<input id="news-search" type="search" placeholder="标题 / 来源 / 关键词"></label>
+          <button id="news-refresh" type="button">刷新新闻</button>
+        </div>
+        <div id="news-rows"></div>
+        <div id="news-pages" class="controls"></div>
+      </section><aside class="news-context" aria-label="同步监控">
+        <section class="panel"><div class="panel-head"><h2>重要标的</h2><button type="button" class="link" data-tab="market">全部</button></div><div id="news-watch"></div></section>
+        <section class="panel"><div class="panel-head"><h2>近期发布</h2><button type="button" class="link" data-tab="macro">日历</button></div><div id="news-upcoming"></div></section>
+        <section class="panel"><div class="panel-head"><h2>提醒状态</h2><button type="button" class="link" data-tab="alerts">记录</button></div><div id="news-reminders"></div><p id="news-x-status" class="hint">社交来源等待检查</p></section>
+      </aside></div>
+    </section>
+
+    <section id="page-alerts" class="page" hidden>
+      <section class="panel">
+        <div class="panel-head"><h2>预警记录</h2><button type="button" class="primary" id="test-alert">测试本地强预警</button></div>
+        <div id="alert-rows"></div>
+      </section>
+      <section class="panel spaced">
+        <div class="panel-head"><h2>价格预警规则</h2><span class="muted">P0 仅用有效实时源</span></div>
+        <div id="rule-rows" class="scroll-table"></div>
+        <form id="rule-form" class="controls">
+          <input name="id" type="hidden">
+          <label>标的<select name="code" id="rule-code" required></select></label>
+          <label>窗口<select name="window"><option value="1m">1 分钟</option><option value="5m" selected>5 分钟</option><option value="15m">15 分钟</option><option value="day">当日 / 24 小时</option></select></label>
+          <label>方向<select name="direction"><option value="both">涨跌双向</option><option value="up">上涨</option><option value="down">下跌</option></select></label>
+          <label>阈值<input name="threshold" type="number" step="any" min="0.00001" max="100000" value="2" required></label>
+          <label>单位<select name="unit"><option>%</option><option>点</option></select></label>
+          <label>等级<select name="level"><option>P0</option><option>P1</option></select></label>
+          <label>冷却分钟<input name="cooldown" type="number" min="1" max="1440" value="10" required></label>
+          <label class="inline"><input name="enabled" type="checkbox" checked> 启用</label>
+          <label class="inline"><input name="reference" type="checkbox"> 参考行情可发 P1</label>
+          <button id="rule-submit" type="submit" class="primary">新增规则</button>
+          <button type="button" id="rule-reset">清空编辑</button>
+        </form>
+      </section>
+      <section class="panel spaced">
+        <div class="panel-head"><h2>通知设置</h2></div>
+        <form id="preferences-form" class="controls">
+          <label class="inline"><input name="sound" type="checkbox"> 电脑声音</label>
+          <label>提前提醒（分钟）<input name="lead" type="number" min="0" max="120" required></label>
+          <label>备用通道等待（秒）<input name="fallback" type="number" min="0" max="3600" required></label>
+          <button type="submit" class="primary">保存设置</button>
+        </form>
+        <div id="channels" class="channel-list"></div>
+      </section>
+    </section>
+
+    <section id="page-sources" class="page" hidden>
+      <section class="panel">
+        <div class="panel-head"><h2>数据源状态</h2><span id="coverage" class="muted"></span></div>
+        <p class="hint">实时源、参考行情和日频数据使用独立标签。源异常时保留最近一次可用数据及来源时间。</p>
+        <div id="source-rows" class="scroll-table"></div>
+      </section>
+    </section>
+  </main>
+  <dialog id="detail">
+    <div class="dialog-head"><h2 id="detail-title">详情</h2><button type="button" id="detail-close" aria-label="关闭详情">关闭</button></div>
+    <div id="detail-body"></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" hidden></div>
+</body>
+</html>
