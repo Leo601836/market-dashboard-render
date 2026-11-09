@@ -2,3 +2,4 @@ ctranslate2>=4.4,<5
 sentencepiece>=0.2,<0.3
 opencc-python-reimplemented>=0.1.7,<0.2
 tzdata>=2024.1
+websocket-client==1.9.0

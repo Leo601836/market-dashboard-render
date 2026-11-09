@@ -23,7 +23,7 @@ def main():
         restore(ROOT / "data" / "supabase-market-snapshot.json.gz", data)
         dashboard = Dashboard(data / "market.sqlite3", chinese=ChineseNews(ROOT / "data", data / "news-zh.sqlite3"))
         workers = Workers(dashboard, False)
-        jobs = {"yahoo", "binance", "okx", "fed", "bls", "hkgov", "bbc_business",
+        jobs = {"yahoo", "stream_binance", "okx", "fed", "bls", "hkgov", "bbc_business",
                 "rthk_finance", "cnbc", "coindesk", "consensus_calendar", "maint"}
         workers.jobs = [job for job in workers.jobs if job[0] in jobs]
         workers.notifications.step = lambda now: None
