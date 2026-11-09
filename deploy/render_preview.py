@@ -1,8 +1,9 @@
 import os
+import threading
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from app import ROOT, Dashboard, Server, Workers, ChineseNews, Handler
+from app import ROOT, Dashboard, Server, ChineseNews, Handler
 from deploy.restore_snapshot import restore
 
 
@@ -17,16 +18,15 @@ def main():
         data = Path(temporary) / "state"
         restore(ROOT / "data" / "supabase-market-snapshot.json.gz", data)
         dashboard = Dashboard(data / "market.sqlite3", chinese=ChineseNews(ROOT / "data", data / "news-zh.sqlite3"))
-        workers = Workers(dashboard, False)
-        workers.notifications.step = lambda now: None
-        with Server(int(os.environ.get("PORT", "10000")), dashboard, workers.stop,
-                    board_quotes=workers.request_board_quotes, host="0.0.0.0") as server:
+        dashboard.source("snapshot", "试用快照", "off", message="当前显示已保存的市场数据")
+        with Server(int(os.environ.get("PORT", "10000")), dashboard, threading.Event(),
+                    offline=True, host="0.0.0.0") as server:
             server.RequestHandlerClass = PreviewHandler
-            workers.start()
             try:
                 server.serve_forever()
             finally:
-                workers.stop.set()
+                server.stop.set()
+                dashboard.close()
 
 
 if __name__ == "__main__":
