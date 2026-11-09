@@ -8,6 +8,11 @@ from deploy.restore_snapshot import restore
 
 
 class PreviewHandler(Handler):
+    def valid_host(self):
+        hostname = os.environ.get("RENDER_EXTERNAL_HOSTNAME")
+        host = self.headers.get("Host", "")
+        return super().valid_host() or bool(hostname and host in {hostname, f"{hostname}:443"})
+
     def do_POST(self):
         self.close_connection = True
         self.result({"error": "在线试用版仅供浏览"}, 403)
